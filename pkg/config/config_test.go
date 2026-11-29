@@ -1,6 +1,7 @@
 package config_test
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -48,6 +49,31 @@ func TestSetDefaults(t *testing.T) {
 			Timeout:             90 * time.Second,
 			Compression:         true,
 			ProbeTimeout:        2 * time.Second,
+			DNSServers:          []string{"8.8.8.8:53", "1.1.1.1:53"},
 		},
 	}, conf)
+}
+
+func TestDNSServersFromConfigFile(t *testing.T) {
+	tests := []struct {
+		name string
+		yaml string
+		want []string
+	}{
+		{name: "unset keeps the default", yaml: "proxy:\n  timeout: 30s\n", want: []string{"8.8.8.8:53", "1.1.1.1:53"}},
+		{name: "empty list uses the system resolver", yaml: "proxy:\n  dnsServers: []\n", want: []string{}},
+		{name: "own servers", yaml: "proxy:\n  dnsServers: [\"9.9.9.9:53\"]\n", want: []string{"9.9.9.9:53"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			v := viper.New()
+			config.SetDefaults(v)
+			v.SetConfigType("yaml")
+			require.NoError(t, v.ReadConfig(strings.NewReader(tt.yaml)))
+
+			var conf config.StaticPagesConfig
+			require.NoError(t, v.Unmarshal(&conf))
+			assert.Equal(t, tt.want, conf.Proxy.DNSServers)
+		})
+	}
 }

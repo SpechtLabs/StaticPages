@@ -31,6 +31,13 @@ type Server struct {
 
 // Proxy configures the reverse proxy's connections to the storage backends.
 type Proxy struct {
+	// DNSServers are the DNS servers (host:port) the proxy resolves backend
+	// hosts with, tried in order, instead of the system resolver: the origin
+	// bypass (docs: explanation/proxy-origin-bypass). Empty uses the system
+	// resolver, for a cluster whose DNS gives the same answers as public DNS
+	// and whose network policy only sees lookups that go through it.
+	DNSServers []string
+
 	MaxIdleConns        int
 	MaxIdleConnsPerHost int
 	Timeout             time.Duration
@@ -66,6 +73,7 @@ func SetDefaults(v *viper.Viper) {
 	v.SetDefault("proxy.timeout", "90s")
 	v.SetDefault("proxy.compression", true)
 	v.SetDefault("proxy.probeTimeout", "2s")
+	v.SetDefault("proxy.dnsServers", []string{"8.8.8.8:53", "1.1.1.1:53"})
 }
 
 // ApiBindAddr returns the address the upload API listens on.

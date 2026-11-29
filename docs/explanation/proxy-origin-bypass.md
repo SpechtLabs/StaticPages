@@ -103,9 +103,23 @@ This ensures:
 
 ## Configuration
 
-No configuration is required. This feature is **automatic** for all proxy requests.
+The bypass is on by default for all proxy requests, with Google DNS and Cloudflare DNS. `proxy.dnsServers` (the top-level `proxy` block, next to `maxIdleConns`) chooses the servers, tried in order:
 
-Your existing configuration works as-is:
+```yaml
+proxy:
+  dnsServers: ["9.9.9.9:53", "149.112.112.112:53"]
+```
+
+An empty list turns the bypass off: StaticPages resolves backend hosts with the system resolver, like any other client.
+
+```yaml
+proxy:
+  dnsServers: []
+```
+
+Turn it off when your cluster's DNS gives the same answers as public DNS (it only forwards, with no split-horizon records for your domains), and when something relies on seeing your pods' DNS lookups. Cilium's DNS-aware network policy is one: it learns which addresses belong to an allowed name (`toFQDNs`) from the lookups that pass through its DNS proxy. Lookups sent straight to 8.8.8.8 never do, so every connection to the backend counts as traffic to an unknown address, and a default-deny policy drops the queries themselves.
+
+The page configuration doesn't change either way:
 
 ```yaml
 proxy:
@@ -113,10 +127,10 @@ proxy:
   path: file/my-bucket
 ```
 
-StaticPages will:
+With the bypass on, StaticPages will:
 
 - Detect it's a proxy request
-- Use external DNS resolution
+- Resolve the backend host on `proxy.dnsServers`
 - Connect directly to the origin IP
 - Set the correct Host header
 
@@ -215,7 +229,7 @@ If you still see errors after deploying StaticPages:
 
    :::
 
-   Ensure policies allow UDP port 53 to 8.8.8.8 and 1.1.1.1.
+   Ensure policies allow UDP port 53 to the servers in `proxy.dnsServers` (8.8.8.8 and 1.1.1.1 by default), or set `dnsServers: []` if your cluster's DNS gives the same answers.
 
 3. **Review Logs**
    ::: terminal Tail StaticPages logs

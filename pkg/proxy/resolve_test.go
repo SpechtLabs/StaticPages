@@ -12,6 +12,7 @@ import (
 	"github.com/SpechtLabs/StaticPages/pkg/api"
 	"github.com/SpechtLabs/StaticPages/pkg/config"
 	"github.com/SpechtLabs/StaticPages/pkg/s3_client"
+	"github.com/sierrasoftworks/humane-errors-go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -154,4 +155,66 @@ func TestProxyServeOnBusyPort(t *testing.T) {
 	herr := NewProxy(config.StaticPagesConfig{}).Serve(busy.Addr().String())
 	require.Error(t, herr)
 	assert.Contains(t, herr.Error(), "Unable to start reverse proxy")
+}
+
+func TestDialWithoutDNSServersUsesTheSystemResolver(t *testing.T) {
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer backend.Close()
+	_, port, err := net.SplitHostPort(backend.Listener.Addr().String())
+	require.NoError(t, err)
+
+	tests := []struct {
+		name    string
+		servers []string
+	}{
+		{name: "no DNS servers", servers: nil},
+		// Nothing answers on port 1: the lookup fails and the dial falls back
+		// to the system resolver.
+		{name: "unreachable DNS server falls back", servers: []string{"127.0.0.1:1"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := NewProxy(config.StaticPagesConfig{Proxy: config.Proxy{DNSServers: tt.servers}})
+			assert.Equal(t, tt.servers == nil, p.dnsResolver == nil)
+
+			dial := p.createDialContext(&net.Dialer{Timeout: 5 * time.Second})
+			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+			conn, err := dial(ctx, "tcp", net.JoinHostPort("localhost", port))
+			require.NoError(t, err)
+			require.NoError(t, conn.Close())
+		})
+	}
+}
+
+func TestDNSResolverTriesServersInOrder(t *testing.T) {
+	ctx := context.Background()
+
+	// "no-port" can't be dialed, so the resolver moves on to the next server.
+	r := newDNSResolver([]string{"no-port", "127.0.0.1:53"})
+	require.NotNil(t, r)
+	conn, err := r.Dial(ctx, "udp", "ignored:53")
+	require.NoError(t, err)
+	assert.Equal(t, "127.0.0.1:53", conn.RemoteAddr().String())
+	require.NoError(t, conn.Close())
+
+	_, err = newDNSResolver([]string{"no-port"}).Dial(ctx, "udp", "ignored:53")
+	require.Error(t, err)
+
+	assert.Nil(t, newDNSResolver([]string{}))
+}
+
+func TestResolveOriginIPNamesTheDNSServers(t *testing.T) {
+	// Nothing answers on port 1, so the lookup fails.
+	p := NewProxy(config.StaticPagesConfig{Proxy: config.Proxy{DNSServers: []string{"127.0.0.1:1"}}})
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	_, err := p.resolveOriginIP(ctx, "backend.invalid")
+	require.Error(t, err)
+	var herr humane.Error
+	require.ErrorAs(t, err, &herr)
+	assert.Contains(t, herr.Display(), "proxy.dnsServers (127.0.0.1:1)")
 }

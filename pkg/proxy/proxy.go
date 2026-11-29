@@ -9,6 +9,7 @@ import (
 	"net/http/httputil"
 	"net/url"
 	"path"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -36,37 +37,20 @@ type Proxy struct {
 	pagesMap    config.DomainMapper
 	proxy       *httputil.ReverseProxy
 	server      *http.Server
-	dnsResolver *net.Resolver // Custom DNS resolver using external DNS servers
+	dnsResolver *net.Resolver // DNS resolver on conf.Proxy.DNSServers; nil: the system resolver
 	originCache sync.Map      // Cache of hostname -> resolved IP (thread-safe map)
 	conf        config.StaticPagesConfig
 }
 
 // NewProxy initializes and returns a new Proxy instance configured with the provided logger and page definitions.
 func NewProxy(conf config.StaticPagesConfig) *Proxy {
-	// Create custom DNS resolver using external DNS servers (Google DNS and Cloudflare DNS)
-	// This helps bypass local DNS that might return CDN IPs
-	dnsResolver := &net.Resolver{
-		PreferGo: true,
-		Dial: func(ctx context.Context, network, address string) (net.Conn, error) {
-			d := net.Dialer{
-				Timeout: 5 * time.Second,
-			}
-			// Try Google DNS first (8.8.8.8), fallback to Cloudflare DNS (1.1.1.1)
-			conn, err := d.DialContext(ctx, "udp", "8.8.8.8:53")
-			if err != nil {
-				conn, err = d.DialContext(ctx, "udp", "1.1.1.1:53")
-			}
-			return conn, err
-		},
-	}
-
 	p := &Proxy{
 		pagesMap:    config.NewDomainMapperFromPages(conf.Pages),
 		proxy:       nil,
 		conf:        conf,
 		server:      nil,
 		tracer:      otel.Tracer("StaticPages-Proxy"),
-		dnsResolver: dnsResolver,
+		dnsResolver: newDNSResolver(conf.Proxy.DNSServers),
 	}
 
 	// Create custom dialer for origin IP support
@@ -93,9 +77,36 @@ func NewProxy(conf config.StaticPagesConfig) *Proxy {
 	return p
 }
 
-// createDialContext creates a custom DialContext function that bypasses local DNS
-// by using external DNS servers (Google DNS, Cloudflare DNS) to avoid CDN loops
+// newDNSResolver returns a resolver that queries servers (host:port) in
+// order, or nil for none: the system resolver.
+func newDNSResolver(servers []string) *net.Resolver {
+	if len(servers) == 0 {
+		return nil
+	}
+	servers = slices.Clone(servers)
+	return &net.Resolver{
+		PreferGo: true,
+		Dial: func(ctx context.Context, network, _ string) (net.Conn, error) {
+			d := net.Dialer{Timeout: 5 * time.Second}
+			var conn net.Conn
+			var err error
+			for _, server := range servers {
+				if conn, err = d.DialContext(ctx, "udp", server); err == nil {
+					return conn, nil
+				}
+			}
+			return nil, err
+		},
+	}
+}
+
+// createDialContext creates the transport's DialContext. With DNS servers
+// configured it resolves backend hosts on them, bypassing local DNS to avoid
+// CDN loops, and connects to the address directly; without, it dials as usual.
 func (p *Proxy) createDialContext(dialer *net.Dialer) func(ctx context.Context, network, addr string) (net.Conn, error) {
+	if p.dnsResolver == nil {
+		return dialer.DialContext
+	}
 	return func(ctx context.Context, network, addr string) (net.Conn, error) {
 		ctx, span := p.tracer.Start(ctx, "proxy.DialContext", trace.WithAttributes(
 			attribute.String("network", network),
@@ -155,7 +166,7 @@ func (p *Proxy) resolveOriginIP(ctx context.Context, hostname string) (string, e
 	if err != nil {
 		span.SetStatus(codes.Error, "DNS resolution failed")
 		return "", humane.Wrap(err, fmt.Sprintf("failed to resolve %s", hostname),
-			"Make sure the backend host exists and public DNS (8.8.8.8, 1.1.1.1) is reachable.")
+			fmt.Sprintf("Make sure the backend host exists and the DNS servers in proxy.dnsServers (%s) are reachable.", strings.Join(p.conf.Proxy.DNSServers, ", ")))
 	}
 
 	if len(ips) == 0 {

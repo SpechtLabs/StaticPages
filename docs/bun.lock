@@ -12,7 +12,7 @@
         "vue-template-compiler": "^2.7.16",
       },
       "devDependencies": {
-        "@spechtlabs/docs-kit": "github:SpechtLabs/docs-kit#v0.1.1",
+        "@spechtlabs/docs-kit": "github:SpechtLabs/docs-kit#v0.1.2",
         "@vuepress/bundler-vite": "^2.0.0-rc.33",
         "http-server": "^14.1.1",
         "sass-embedded": "^1.108.2",
@@ -22,7 +22,7 @@
         "vuepress-theme-plume": "1.0.0-rc.220",
       },
       "optionalDependencies": {
-        "@rollup/rollup-linux-x64-gnu": "^4.69.0",
+        "@rollup/rollup-linux-x64-gnu": "^4.69.1",
         "sass-embedded-linux-x64": "latest",
       },
     },
@@ -222,7 +222,7 @@
 
     "@rolldown/pluginutils": ["@rolldown/pluginutils@1.1.1", "", {}, "sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA=="],
 
-    "@rollup/rollup-linux-x64-gnu": ["@rollup/rollup-linux-x64-gnu@4.69.0", "", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-Y1be0IFy5Bsr8wz66HxGfqe9gjnoy8/ha7a5KMBNlIWdrV8wLB+afVUgOQfEGPCIPuoCataDmBze7x+32Pkipg=="],
+    "@rollup/rollup-linux-x64-gnu": ["@rollup/rollup-linux-x64-gnu@4.69.1", "", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-Kbm4FoPozFvVHKMXzvgorwSMy7wdA2mDY/dk3gsoHNxmNz9cslSmxf1V3KgvT99v62MNOqUYS+3ospRZ2l+hoA=="],
 
     "@scarf/scarf": ["@scarf/scarf@1.4.0", "", { "hasInstallScript": true }, "sha512-xxeapPiUXdZAE3che6f3xogoJPeZgig6omHEy1rIY5WVsB3H2BHNnZH+gHG6x91SCWyQCzWGsuL2Hh3ClO5/qQ=="],
 
@@ -246,7 +246,7 @@
 
     "@shikijs/vscode-textmate": ["@shikijs/vscode-textmate@10.1.0", "", {}, "sha512-cVBuhDQjBZaNMTwBquYfPydrUP+E3hE6oYGasx8h6ZrODIM7/r+gxLDXdd66oszbrggZHEntdE6j+5gYIVyMWQ=="],
 
-    "@spechtlabs/docs-kit": ["@spechtlabs/docs-kit@github:SpechtLabs/docs-kit#d09ca16", { "dependencies": { "asciinema-player": "^3.17.0", "markdown-it-container": "^4.0.0", "swagger-ui-dist": "^5.33.1" }, "peerDependencies": { "vue": "^3.5.43", "vuepress": ">=2.0.0-rc.31", "vuepress-theme-plume": ">=1.0.0-rc.213" } }, "SpechtLabs-docs-kit-d09ca16", "sha512-NXJImNAcOdXkA79I9FWh1DTnMGqC6GO9C5zwV1/RgMfPUuoS0XCWRBJ/H6zke6HaLS1cpvS6d4+QiaCY3OXFpQ=="],
+    "@spechtlabs/docs-kit": ["@spechtlabs/docs-kit@github:SpechtLabs/docs-kit#7a44e40", { "dependencies": { "asciinema-player": "^3.19.0", "markdown-it-container": "^4.0.0", "swagger-ui-dist": "^5.36.0" }, "peerDependencies": { "vue": "^3.5.46", "vuepress": ">=2.0.0-rc.33", "vuepress-theme-plume": ">=1.0.0-rc.220" } }, "SpechtLabs-docs-kit-7a44e40", "sha512-FcS4qzZjvNGlkw6ccUKsxEuW/5QB0+D0Dsl7yIWaehH1v6b4v21NKXWNtGp5s7vjSDe7xvh3kM/+k+XCdRSUzw=="],
 
     "@tybys/wasm-util": ["@tybys/wasm-util@0.10.5", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA=="],
 
@@ -454,7 +454,7 @@
 
     "argparse": ["argparse@3.0.4", "", {}, "sha512-fwWK3Zq22l4XJJjx5mcBHGikIk+hJqO+32dPm0Jur7+rtG5x1scOjSfdT9ZKeWHPpsya/l0HHK4tDImBkTrtvA=="],
 
-    "asciinema-player": ["asciinema-player@3.18.1", "", { "dependencies": { "solid-js": "^1.9.18" } }, "sha512-H3blHwZYerDkjUVNABB0zjIzZhZu+JT0/FXT7Skc+4cpa2i7bDab49uOztsIguej4Ppfw6JS0V8J5/6VNqIIkQ=="],
+    "asciinema-player": ["asciinema-player@3.19.0", "", { "dependencies": { "solid-js": "^1.9.18" } }, "sha512-iS+5f8PPlCOPiMcoXBGXep0wwTc0xfjx0kL8xvgTRjev4oomfMR4tOXL44mB0PdVZbN5mTDOjY7wEvjX5P0rUg=="],
 
     "ast-kit": ["ast-kit@2.2.0", "", { "dependencies": { "@babel/parser": "^7.28.5", "pathe": "^2.0.3" } }, "sha512-m1Q/RaVOnTp9JxPX+F+Zn7IcLYMzM8kZofDImfsKZd8MbR+ikdOzTeztStWqfrqIxZnYWryyI9ePm3NGjnZgGw=="],
 
@@ -1160,7 +1160,7 @@
 
     "supports-color": ["supports-color@8.1.1", "", { "dependencies": { "has-flag": "^4.0.0" } }, "sha512-MpUEN2OodtUzxvKQl72cUF7RQ5EiHsGvSsVG0ia9c5RbWGL2CI4C7EpPS8UTBIplnlzZiNuV56w+FuNxy3ty2Q=="],
 
-    "swagger-ui-dist": ["swagger-ui-dist@5.35.0", "", { "dependencies": { "@scarf/scarf": "=1.4.0" } }, "sha512-U06rpMtW9V3XPGOBeamTUSr0Z09jMX4IJuANpE/EZbAhw0G8CgwrzU4YmXkn/h0wCDNsXdGarTNNHC3sU8yVUQ=="],
+    "swagger-ui-dist": ["swagger-ui-dist@5.36.0", "", { "dependencies": { "@scarf/scarf": "=1.4.0" } }, "sha512-Lt6/Kb0gXmLdiabLhvso4VdJP9V7qJWB0zh0gzeXUV3+CMOTzMmvpJRSXN7EAjfwixwmoi9ezDbLHiexC7lA9A=="],
 
     "sync-child-process": ["sync-child-process@1.1.1", "", { "dependencies": { "sync-message-port": "^1.0.0" } }, "sha512-54zMOnH5qgjdKW8SGpCx3daSP+v+TtTfOxgPdhUE3P0hytMMpknZfP67S4JeRcx5IQRWJERz6890yO4dkTywww=="],
 

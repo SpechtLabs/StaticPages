@@ -69,6 +69,7 @@ export default defineUserConfig({
           items: [
             { text: 'Backblaze B2 URL Structure', link: 'backblaze-b2-url-structure', icon: 'mdi:link-variant' },
             { text: 'Proxy Origin Bypass', link: 'proxy-origin-bypass', icon: 'mdi:shield-lock-outline' },
+            { text: 'How the Proxy Caches', link: 'caching', icon: 'mdi:cached' },
           ],
         },
         {
@@ -106,6 +107,7 @@ export default defineUserConfig({
           items: [
             { text: 'Backblaze B2 URL Structure', link: 'backblaze-b2-url-structure', icon: 'mdi:link-variant' },
             { text: 'Proxy Origin Bypass', link: 'proxy-origin-bypass', icon: 'mdi:shield-lock-outline' },
+            { text: 'How the Proxy Caches', link: 'caching', icon: 'mdi:cached' },
           ],
         },
         {
@@ -143,6 +145,7 @@ export default defineUserConfig({
           items: [
             { text: 'Backblaze B2 URL Structure', link: 'backblaze-b2-url-structure', icon: 'mdi:link-variant' },
             { text: 'Proxy Origin Bypass', link: 'proxy-origin-bypass', icon: 'mdi:shield-lock-outline' },
+            { text: 'How the Proxy Caches', link: 'caching', icon: 'mdi:cached' },
           ],
         },
         {
@@ -180,6 +183,7 @@ export default defineUserConfig({
           items: [
             { text: 'Backblaze B2 URL Structure', link: 'backblaze-b2-url-structure', icon: 'mdi:link-variant' },
             { text: 'Proxy Origin Bypass', link: 'proxy-origin-bypass', icon: 'mdi:shield-lock-outline' },
+            { text: 'How the Proxy Caches', link: 'caching', icon: 'mdi:cached' },
           ],
         },
         {

@@ -17,6 +17,7 @@ import (
 	"github.com/SpechtLabs/StaticPages/pkg/api"
 	"github.com/SpechtLabs/StaticPages/pkg/config"
 	"github.com/SpechtLabs/StaticPages/pkg/s3_client"
+	"github.com/jellydator/ttlcache/v3"
 	"github.com/sierrasoftworks/humane-errors-go"
 	"github.com/spechtlabs/go-otel-utils/otelzap"
 	"go.opentelemetry.io/otel"
@@ -38,7 +39,10 @@ type Proxy struct {
 	proxy       *httputil.ReverseProxy
 	server      *http.Server
 	dnsResolver *net.Resolver // DNS resolver on conf.Proxy.DNSServers; nil: the system resolver
-	originCache sync.Map      // Cache of hostname -> resolved IP (thread-safe map)
+	// lookups remembers settled path lookups, so a page asked for again
+	// doesn't probe the backend again (lookup_cache.go).
+	lookups     *ttlcache.Cache[string, cachedLookup]
+	originCache sync.Map // Cache of hostname -> resolved IP (thread-safe map)
 	conf        config.StaticPagesConfig
 }
 
@@ -51,6 +55,7 @@ func NewProxy(conf config.StaticPagesConfig) *Proxy {
 		server:      nil,
 		tracer:      otel.Tracer("StaticPages-Proxy"),
 		dnsResolver: newDNSResolver(conf.Proxy.DNSServers),
+		lookups:     newLookupCache(),
 	}
 
 	// Create custom dialer for origin IP support
@@ -775,6 +780,11 @@ func buildProbePath(proxyPathEmpty bool, targetPath, lookup string) string {
 // once, and returns the first the origin confirms. Every probe's result fits in
 // the results channel, so none of them blocks; on return the canceled context
 // stops the probes still in flight before it waits for them.
+//
+// A settled lookup is remembered (lookup_cache.go): a path found, or a path
+// every candidate of which the origin answered 404 or 410. Timeouts,
+// inconclusive probes and origin errors aren't, so the next request probes
+// again.
 func (p *Proxy) lookupPath(ctx context.Context, page *config.Page, sourceHost string, backendURL *url.URL, targetPath string) (string, humane.Error) {
 	ctx, span := p.tracer.Start(ctx, "proxy.lookupPath", trace.WithAttributes(
 		attribute.String("proxy_host", backendURL.String()),
@@ -783,6 +793,11 @@ func (p *Proxy) lookupPath(ctx context.Context, page *config.Page, sourceHost st
 	))
 	defer span.End()
 
+	cacheKey := lookupCacheKey(page, backendURL, targetPath)
+	if resolved, herr, hit := p.lookupFromCache(span, cacheKey); hit {
+		return resolved, herr
+	}
+
 	testedPaths := candidatePaths(page, targetPath)
 
 	otelzap.L().Ctx(ctx).Debug("starting path lookup",
@@ -790,6 +805,77 @@ func (p *Proxy) lookupPath(ctx context.Context, page *config.Page, sourceHost st
 		zap.Strings("search_paths", page.Proxy.SearchPath),
 		zap.String("backend_url", backendURL.String()))
 
+	outcome := p.probeCandidates(ctx, backendURL, testedPaths)
+
+	switch {
+	case outcome.found != "":
+		span.SetAttributes(
+			attribute.String("proxy.lookup.outcome", "found"),
+			attribute.String("proxy.lookup.resolved_path", outcome.found),
+		)
+		p.rememberLookup(cacheKey, cachedLookup{path: outcome.found, found: true})
+		return outcome.found, nil
+
+	case outcome.timedOut:
+		span.SetAttributes(
+			attribute.String("proxy.lookup.outcome", "timeout"),
+			attribute.StringSlice("proxy.lookup.tested_paths", testedPaths),
+		)
+		otelzap.L().Ctx(ctx).Warn("path lookup timed out",
+			zap.String("target_path", targetPath),
+			zap.Strings("tested_paths", testedPaths))
+
+		return "", humane.New("Path lookup timed out", "Make sure the path exists and the backend answers within 5 seconds.")
+	}
+
+	resolved, herr := noPathConfirmed(ctx, targetPath, testedPaths, backendURL, outcome.inconclusivePrimary)
+	if herr != nil && outcome.notFound == len(testedPaths) {
+		p.rememberLookup(cacheKey, cachedLookup{found: false})
+	}
+
+	return resolved, herr
+}
+
+// lookupFromCache answers a lookup from the cache; hit is false when it has
+// no answer for key.
+func (p *Proxy) lookupFromCache(span trace.Span, key string) (resolved string, herr humane.Error, hit bool) {
+	cached, ok := p.cachedLookupFor(key)
+	if !ok {
+		return "", nil, false
+	}
+
+	if cached.found {
+		span.SetAttributes(
+			attribute.String("proxy.lookup.outcome", "found_cached"),
+			attribute.String("proxy.lookup.resolved_path", cached.path),
+		)
+		return cached.path, nil, true
+	}
+
+	span.SetAttributes(attribute.String("proxy.lookup.outcome", "not_found_cached"))
+	return "", humane.New("No valid path found", "Make sure the path exists and is accessible."), true
+}
+
+// probeOutcome is what probing every candidate of a lookup found.
+type probeOutcome struct {
+	// found is the first candidate the origin confirmed; empty if none.
+	found string
+	// inconclusivePrimary holds the exact requested path when its probe could
+	// not be confirmed (origin too slow). It is used as a last resort so a
+	// slow-but-existing object is still proxied rather than 404'd.
+	inconclusivePrimary string
+	// notFound counts the candidates the origin definitively doesn't have
+	// (404 or 410).
+	notFound int
+	timedOut bool
+}
+
+// probeCandidates probes every candidate at once and returns at the first the
+// origin confirms, or when all have answered or the 5-second budget is spent.
+// Every probe's result fits in the results channel, so none of them blocks; on
+// return the canceled context stops the probes still in flight before it waits
+// for them.
+func (p *Proxy) probeCandidates(ctx context.Context, backendURL *url.URL, testedPaths []string) probeOutcome {
 	var wg sync.WaitGroup
 	defer wg.Wait()
 
@@ -810,47 +896,29 @@ func (p *Proxy) lookupPath(ctx context.Context, page *config.Page, sourceHost st
 		})
 	}
 
-	// inconclusivePrimary holds the exact requested path when its probe could
-	// not be confirmed (origin too slow). It is used as a last resort so a
-	// slow-but-existing object is still proxied rather than 404'd.
-	var inconclusivePrimary string
-
-	timedOut := false
-probes:
+	var outcome probeOutcome
 	for range len(testedPaths) {
 		select {
 		case result := <-results:
 			switch {
 			case result.statusCode >= http.StatusOK && result.statusCode < http.StatusBadRequest:
-				span.SetAttributes(
-					attribute.String("proxy.lookup.outcome", "found"),
-					attribute.String("proxy.lookup.resolved_path", result.path),
-				)
-				return result.path, nil
+				outcome.found = result.path
+				return outcome
+
+			case result.statusCode == http.StatusNotFound || result.statusCode == http.StatusGone:
+				outcome.notFound++
 
 			case result.statusCode == statusProbeInconclusive && result.primary:
-				inconclusivePrimary = result.path
+				outcome.inconclusivePrimary = result.path
 			}
 
 		case <-probeCtx.Done():
-			timedOut = true
-			break probes
+			outcome.timedOut = true
+			return outcome
 		}
 	}
 
-	if timedOut {
-		span.SetAttributes(
-			attribute.String("proxy.lookup.outcome", "timeout"),
-			attribute.StringSlice("proxy.lookup.tested_paths", testedPaths),
-		)
-		otelzap.L().Ctx(ctx).Warn("path lookup timed out",
-			zap.String("target_path", targetPath),
-			zap.Strings("tested_paths", testedPaths))
-
-		return "", humane.New("Path lookup timed out", "Make sure the path exists and the backend answers within 5 seconds.")
-	}
-
-	return noPathConfirmed(ctx, targetPath, testedPaths, backendURL, inconclusivePrimary)
+	return outcome
 }
 
 // noPathConfirmed settles a lookup whose probes all finished without a

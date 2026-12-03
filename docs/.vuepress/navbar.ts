@@ -27,6 +27,7 @@ export const navbar = defineNavbarConfig([
     items: [
       { text: 'Backblaze B2 URL Structure', link: '/explanation/backblaze-b2-url-structure', icon: 'mdi:link-variant' },
       { text: 'Proxy Origin Bypass', link: '/explanation/proxy-origin-bypass', icon: 'mdi:shield-lock-outline' },
+      { text: 'How the Proxy Caches', link: '/explanation/caching', icon: 'mdi:cached' },
     ],
   },
 

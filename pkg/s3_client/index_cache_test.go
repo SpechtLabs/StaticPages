@@ -73,3 +73,54 @@ func TestGetPageMetadataServesStaleWhileRefreshing(t *testing.T) {
 
 	assert.Equal(t, int32(1), gets.Load()-before, "five requests on a stale index start one refresh")
 }
+
+// A refresh that fails keeps the stale index, and the next stale read tries
+// again.
+func TestGetPageMetadataKeepsStaleIndexWhenRefreshFails(t *testing.T) {
+	backend := s3mem.New()
+	require.NoError(t, backend.CreateBucket("test"))
+
+	var failing atomic.Bool
+	s3 := gofakes3.New(backend, gofakes3.WithHostBucket(false)).Server()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if failing.Load() {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		s3.ServeHTTP(w, r)
+	}))
+	t.Cleanup(server.Close)
+
+	saved := metadataFreshFor
+	metadataFreshFor = 20 * time.Millisecond
+	t.Cleanup(func() { metadataFreshFor = saved })
+
+	site := &config.Page{
+		Domain: config.FromString("failing.example"),
+		Bucket: config.BucketConfig{
+			URL: config.EnvValue(server.URL), Name: "test",
+			ApplicationID: "test", Secret: "test", Region: "test",
+		},
+		Git: config.GitConfig{Repository: "spechtlabs/failing"},
+	}
+	t.Cleanup(func() { InvalidatePageMetadata(site) })
+	ctx := context.Background()
+
+	index := PageIndex{"keep111": NewPageCommitMetadata("spechtlabs/failing", "keep111", "main", "", time.Now())}
+	require.NoError(t, NewS3PageClient(site).UploadPageIndex(ctx, index))
+
+	_, herr := GetPageMetadata(ctx, site)
+	require.NoError(t, herr)
+
+	failing.Store(true)
+	time.Sleep(40 * time.Millisecond)
+
+	stale, herr := GetPageMetadata(ctx, site)
+	require.NoError(t, herr, "a stale index is served even though the bucket fails")
+	assert.Contains(t, stale, "keep111")
+
+	refreshes.Wait()
+	again, herr := GetPageMetadata(ctx, site)
+	require.NoError(t, herr)
+	assert.Contains(t, again, "keep111", "the failed refresh kept the stale index")
+}

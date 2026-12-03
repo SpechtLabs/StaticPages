@@ -61,10 +61,6 @@ func lookupCacheKey(page *config.Page, backendURL *url.URL, targetPath string) s
 
 // cachedLookupFor returns the settled lookup for key, if there is one.
 func (p *Proxy) cachedLookupFor(key string) (cachedLookup, bool) {
-	if p.lookups == nil {
-		return cachedLookup{}, false
-	}
-
 	item := p.lookups.Get(key)
 	if item == nil {
 		return cachedLookup{}, false
@@ -75,10 +71,6 @@ func (p *Proxy) cachedLookupFor(key string) (cachedLookup, bool) {
 
 // rememberLookup keeps a settled lookup: found with its path, or not found.
 func (p *Proxy) rememberLookup(key string, lookup cachedLookup) {
-	if p.lookups == nil {
-		return
-	}
-
 	ttl := lookupNotFoundTTL
 	if lookup.found {
 		ttl = lookupFoundTTL

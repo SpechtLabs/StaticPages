@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.5](https://github.com/SpechtLabs/StaticPages/compare/v0.2.4...v0.2.5) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/aws/aws-sdk-go-v2/service/s3 to v1.117.0 ([#650](https://github.com/SpechtLabs/StaticPages/issues/650)) ([97c06f2](https://github.com/SpechtLabs/StaticPages/commit/97c06f2f89590ea7e696b5e2472aafb23128e557))
+
+
+### Performance Improvements
+
+* **proxy:** cache path lookups and serve the page index stale while refreshing ([#657](https://github.com/SpechtLabs/StaticPages/issues/657)) ([58f3af6](https://github.com/SpechtLabs/StaticPages/commit/58f3af6142f792a933cf1eed35bd45a1f94fbbc7))
+
 ## [0.2.4](https://github.com/SpechtLabs/StaticPages/compare/v0.2.3...v0.2.4) (2026-11-29)
 
 

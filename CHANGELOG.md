@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.6](https://github.com/SpechtLabs/StaticPages/compare/v0.2.5...v0.2.6) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** update go modules ([#663](https://github.com/SpechtLabs/StaticPages/issues/663)) ([a74ffb8](https://github.com/SpechtLabs/StaticPages/commit/a74ffb85624df0210ecd3e82ff4112583de7209b))
+
 ## [0.2.5](https://github.com/SpechtLabs/StaticPages/compare/v0.2.4...v0.2.5) (2026-12-03)
 
 

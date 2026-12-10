@@ -34,7 +34,7 @@
   },
   "dependencies": {
     "@vue/component-compiler-utils": "^3.3.0",
-    "lru-cache": "^11.5.4",
+    "lru-cache": "^11.6.0",
     "markdown-it-emoji": "^3.1.0",
     "mermaid": "^12.4.1",
     "vue-template-compiler": "^2.7.16"

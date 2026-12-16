@@ -1,4 +1,4 @@
-FROM alpine:3.25.0
+FROM alpine:3.25.1
 
 LABEL org.opencontainers.image.title="StaticPages"
 LABEL org.opencontainers.image.source="https://github.com/SpechtLabs/StaticPages"

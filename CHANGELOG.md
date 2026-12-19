@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.2.6](https://github.com/SpechtLabs/StaticPages/compare/v0.2.5...v0.2.6) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** update go modules ([#663](https://github.com/SpechtLabs/StaticPages/issues/663)) ([a74ffb8](https://github.com/SpechtLabs/StaticPages/commit/a74ffb85624df0210ecd3e82ff4112583de7209b))
+* **deps:** update go modules ([#682](https://github.com/SpechtLabs/StaticPages/issues/682)) ([8587346](https://github.com/SpechtLabs/StaticPages/commit/85873462ccb86ee7b72d3df89700b9694497d9ff))
+* **deps:** update go modules ([#694](https://github.com/SpechtLabs/StaticPages/issues/694)) ([ec52757](https://github.com/SpechtLabs/StaticPages/commit/ec52757322339b08e7c7489997d550ada0457e0c))
+* **deps:** update go modules ([#701](https://github.com/SpechtLabs/StaticPages/issues/701)) ([22ec8bd](https://github.com/SpechtLabs/StaticPages/commit/22ec8bd41daf8fc0b14dbc09a5694d7e4147ae6d))
+* **deps:** update go modules ([#703](https://github.com/SpechtLabs/StaticPages/issues/703)) ([8581bd2](https://github.com/SpechtLabs/StaticPages/commit/8581bd20fcb6411c23fc0f2aa3f7424b0c942e34))
+* **deps:** update go modules ([#708](https://github.com/SpechtLabs/StaticPages/issues/708)) ([42e0758](https://github.com/SpechtLabs/StaticPages/commit/42e0758fc2b5e2b612319ba0868971ccd17980c5))
+* **deps:** update go modules ([#711](https://github.com/SpechtLabs/StaticPages/issues/711)) ([b133a31](https://github.com/SpechtLabs/StaticPages/commit/b133a314d2e29b0431206194174d6632daf2f581))
+* **deps:** update go modules ([#716](https://github.com/SpechtLabs/StaticPages/issues/716)) ([146e124](https://github.com/SpechtLabs/StaticPages/commit/146e124e9dd8a17e78c20abf86bc8ce580f7e73a))
+* **deps:** update module github.com/aws/aws-sdk-go-v2/credentials to v1.21.8 ([#677](https://github.com/SpechtLabs/StaticPages/issues/677)) ([8622442](https://github.com/SpechtLabs/StaticPages/commit/86224428f5a1dafb61b6fdb12a5f3656d11406f1))
+* **deps:** update module github.com/gin-contrib/zap to v1.1.12 ([#722](https://github.com/SpechtLabs/StaticPages/issues/722)) ([5a2c874](https://github.com/SpechtLabs/StaticPages/commit/5a2c8744a8845017449dd4a746c76dd5760a642a))
+* **deps:** update module go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin to v0.73.0 ([#671](https://github.com/SpechtLabs/StaticPages/issues/671)) ([c4c1ed9](https://github.com/SpechtLabs/StaticPages/commit/c4c1ed958aaaf7c4f5a8e835f176923438586e65))
+
 ## [0.2.5](https://github.com/SpechtLabs/StaticPages/compare/v0.2.4...v0.2.5) (2026-12-03)
 
 

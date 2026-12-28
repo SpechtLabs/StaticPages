@@ -22,10 +22,10 @@ github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.21.2 h1:Dj8IAXPET3/G5S
 github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.21.2/go.mod h1:fZZmE9FYwXPq/ov/+olCKdGQSq8NWgIGX54dO8zPedQ=
 github.com/aws/aws-sdk-go-v2/service/s3 v1.119.3 h1:WpAurLw13ea7H9uSlwnzR6Xw/HchDaKJFMt38mWmEXs=
 github.com/aws/aws-sdk-go-v2/service/s3 v1.119.3/go.mod h1:0TMkwHwoY6WohgS/DXmesvCxo/G0g5JjwAl8kN3YoFQ=
-github.com/aws/smithy-go v1.32.1 h1:JJPMm35jm+MYie9U2qBYziZyIaAQtz5JCG3G8f/Ck/o=
-github.com/aws/smithy-go v1.32.1/go.mod h1:ETKfyR6YQKD5kMM7NCLBFaL1TuQ+X9hLTHdy8IM7JTg=
-github.com/aws/smithy-go/tracing/smithyoteltracing v1.0.50 h1:eBgWih5KRl01zuJ/EjnOqj1hw4mMjsOVpdS8QeUTOSM=
-github.com/aws/smithy-go/tracing/smithyoteltracing v1.0.50/go.mod h1:vdQ4QIB3IzC1juLkRFqabBHbpfdqie5dvkxeKXP3p10=
+github.com/aws/smithy-go v1.33.0 h1:92u11Gd/NdJJXwCGXul0w0vdTGQoTcWzV1XtKWOZbCo=
+github.com/aws/smithy-go v1.33.0/go.mod h1:ETKfyR6YQKD5kMM7NCLBFaL1TuQ+X9hLTHdy8IM7JTg=
+github.com/aws/smithy-go/tracing/smithyoteltracing v1.0.51 h1:P+O6bMjClS9Dx2mYFTyOLk+enWDaZI5fJvn7+Waw6Qo=
+github.com/aws/smithy-go/tracing/smithyoteltracing v1.0.51/go.mod h1:SqdHQSDz6kNu/TLi6xAROylj16WW1c4B0fIfaSnXJjE=
 github.com/beorn7/perks v1.0.1 h1:VlbKKnNfV8bJzeqoa4cOKqO6bYr3WgKZxO8Z16+hsOM=
 github.com/beorn7/perks v1.0.1/go.mod h1:G2ZrVWU2WbWT9wwq4/hrbKbnv/1ERSJQ0ibhJ6rlkpw=
 github.com/bytedance/gopkg v0.1.4 h1:oZnQwnX82KAIWb7033bEwtxvTqXcYMxDBaQxo5JJHWM=

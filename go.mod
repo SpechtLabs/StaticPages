@@ -6,8 +6,8 @@ require (
 	github.com/aws/aws-sdk-go-v2 v1.51.2
 	github.com/aws/aws-sdk-go-v2/credentials v1.22.3
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.119.3
-	github.com/aws/smithy-go v1.32.1
-	github.com/aws/smithy-go/tracing/smithyoteltracing v1.0.50
+	github.com/aws/smithy-go v1.33.0
+	github.com/aws/smithy-go/tracing/smithyoteltracing v1.0.51
 	github.com/coreos/go-oidc/v3 v3.22.0
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/gin-contrib/zap v1.1.13

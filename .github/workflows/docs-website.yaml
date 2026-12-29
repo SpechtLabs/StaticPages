@@ -145,7 +145,7 @@ jobs:
           path: ./dist
 
       - name: Upload to Static Pages
-        uses: SpechtLabs/StaticPages-Upload@ee95a834509f5dbf794aa6650c465381b30c056a # main
+        uses: SpechtLabs/StaticPages-Upload@bc224470be8f4e8ee9a8218b60c8269ae219bec7 # main
         with:
           endpoint: https://pages.specht-labs.de
           site-dir: dist/
